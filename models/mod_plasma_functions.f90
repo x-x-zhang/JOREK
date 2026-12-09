@@ -295,13 +295,32 @@ module mod_plasma_functions
 
     ! --- Local parameters
     real*8 :: dZK_par_dT_tmp
+    real*8 :: r_max, f_max   ! smooth maximum: r_max = smaller/larger of kappa_Spitzer and ZK_par_max (<= 1)
 
     if ( ZKpar_T_dependent ) then
       ZK_par_T       = ZK_par0 * (T_corr/T0)**(+2.5d0)   
       dZK_par_dT_tmp = ZK_par0 * (2.5d0)  * T_corr**(+1.5d0) * T0**(-2.5d0) 
-      if (ZK_par_T .gt. ZK_par_max) then
-        ZK_par_T       = Zk_par_max
-        dZK_par_dT_tmp = 0.d0
+      if (ZK_par_max_smooth_p .le. 0.d0) then
+        ! --- Sharp maximum (default)
+        if (ZK_par_T .gt. ZK_par_max) then
+          ZK_par_T       = Zk_par_max
+          dZK_par_dT_tmp = 0.d0
+        endif
+      else
+        ! --- Smooth maximum: kappa = (kappa_S**(-p) + ZK_par_max**(-p))**(-1/p), p = ZK_par_max_smooth_p,
+        !     d kappa / d kappa_S = (kappa/kappa_S)**(p+1). The ratio is always smaller/larger (<= 1),
+        !     so neither the division nor the power can overflow.
+        if (ZK_par_T .le. ZK_par_max) then
+          r_max          = ZK_par_T / ZK_par_max
+          f_max          = (1.d0 + r_max**ZK_par_max_smooth_p)**(-1.d0/ZK_par_max_smooth_p)   ! kappa/kappa_S
+          ZK_par_T       = ZK_par_T * f_max
+        else
+          r_max          = ZK_par_max / ZK_par_T
+          f_max          = (1.d0 + r_max**ZK_par_max_smooth_p)**(-1.d0/ZK_par_max_smooth_p)   ! kappa/ZK_par_max
+          ZK_par_T       = ZK_par_max * f_max
+          f_max          = r_max * f_max                                                       ! kappa/kappa_S
+        endif
+        dZK_par_dT_tmp = dZK_par_dT_tmp * f_max**(ZK_par_max_smooth_p + 1.d0)
       endif
       if (T_raw .lt. T_min_ZKpar) then
         ZK_par_T       = ZK_par0 * (T_min_ZKpar/T0)**(+2.5d0)

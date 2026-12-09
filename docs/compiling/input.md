@@ -432,6 +432,7 @@ render_with_liquid: false
 | **ZK_perp** | 1.d-5, 0., 0., 99., 99. | Coefficients for perpendicular heat diffusion profile | x | x | x | x | x | x | x | x |
 | **ZK_par** | 1. | Parallel heat diffusion value in the plasma center | x | x | x | x | x | x | x | x |
 | **ZK_par_max** | 1.d20 | Do not use larger parallel heat diffusion values for numerical reasons | x | x | x | x | x | x | x | x |
+| **ZK_par_max_smooth_p** | 0. | 0: sharp maximum ZK_par_max (default); > 0: smooth maximum (kappa_S^-p + ZK_par_max^-p)^(-1/p), see ZKpar.md |  |  |  | x |  |  |  | x |
 | **T_min_ZKpar** | -1.d12 | Do not use smaller parallel heat diffusion values below this MHD temperature (Ti+Te); JOREK units |  |  |  | x |  |  |  |  |
 | **Ti_min_ZKpar** | -1.d12 | Do not use smaller parallel heat diffusion values below Ti; JOREK units |  |  |  | x |  |  |  |  |
 | **Te_min_ZKpar** | -1.d12 | Do not use smaller parallel heat diffusion values below Te; JOREK units |  |  |  | x |  |  |  |  |

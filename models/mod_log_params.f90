@@ -493,6 +493,7 @@ write(*,'(1x,a)',advance='no') ' USE_DOMM            : '
     write(*,REAL_FMT) 'ZK_e_par               ', ZK_e_par
     write(*,REAL_FMT) 'ZK_i_par               ', ZK_i_par
     write(*,REAL_FMT) 'ZK_par_max            ', ZK_par_max
+    write(*,REAL_FMT) 'ZK_par_max_smooth_p   ', ZK_par_max_smooth_p
     write(*,REAL_FMT) 'ZK_e_par_SpitzerHaerm (not input parameter; printed for reference in JOREK units)', ZK_e_par_SpitzerHaerm
     write(*,REAL_FMT) 'ZK_i_par_SpitzerHaerm (not input parameter; printed for reference in JOREK units)', ZK_i_par_SpitzerHaerm
     write(*,LOGI_FMT) 'ZKpar_T_dependent     ', ZKpar_T_dependent
@@ -516,6 +517,7 @@ write(*,'(1x,a)',advance='no') ' USE_DOMM            : '
     end if
     write(*,REAL_FMT) 'ZK_par                ', ZK_par
     write(*,REAL_FMT) 'ZK_par_max            ', ZK_par_max
+    write(*,REAL_FMT) 'ZK_par_max_smooth_p   ', ZK_par_max_smooth_p
     write(*,REAL_FMT) 'ZK_par_SpitzerHaerm (not input parameter; printed for reference in JOREK units)', ZK_par_SpitzerHaerm
     write(*,LOGI_FMT) 'ZKpar_T_dependent     ', ZKpar_T_dependent
     write(*,REAL_FMT) 'heatsource            ', heatsource

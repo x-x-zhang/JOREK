@@ -77,6 +77,7 @@ namelist /in1/  tstep, nstep, tstep_n, nstep_n,                     &
                 Te_0,  Te_1,  Te_coef,                              &
                 FF_0,  FF_1,  FF_coef,                              &
                 ZK_par, ZK_i_par, ZK_e_par, ZK_par_max,             &
+                ZK_par_max_smooth_p,                                &
                 ZK_perp, ZK_i_perp, ZK_e_perp, D_par, D_perp,       &
                 V_pinch_gauss, V_pinch_psin, V_pinch_sig, v_pinch_file, &
                 heatsource_e, heatsource_i, heatsource,             &
@@ -255,6 +256,17 @@ if (my_id .eq. 0) then
   else
     read(5,in1)
   endif
+
+  ! --- Smooth maximum of the parallel heat diffusion (ZK_par_max_smooth_p > 0) needs a positive, finite ZK_par_max
+  !     (the comparisons are false for NaN, so NaN and Infinity are rejected as well)
+  if ( .not. ( ZK_par_max_smooth_p >= 0.d0 .and. ZK_par_max_smooth_p < huge(1.d0) ) ) then
+    write(*,*) 'ERROR in initialise_parameters: ZK_par_max_smooth_p must be finite and >= 0.'
+    stop
+  end if
+  if ( ZK_par_max_smooth_p > 0.d0 .and. ( .not. ( ZK_par_max > 0.d0 .and. ZK_par_max < huge(1.d0) ) ) ) then
+    write(*,*) 'ERROR in initialise_parameters: ZK_par_max_smooth_p > 0 requires a finite ZK_par_max > 0.'
+    stop
+  end if
 
   if ( ( n_tor .eq. 1 ) .and. freeboundary .and. (.not. freeboundary_equil) ) then
     write(*,*) 'WARNING: The parameter freeboundary is automatically changed to .false. since n_tor==1 and freeboundary_equil is .false.'

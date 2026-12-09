@@ -102,6 +102,23 @@ ZK_par_max = 1.d20 ! Default
 
 This limit is mainly a numerical safeguard against excessively large parallel conduction in hot regions. It is applied to the single-temperature, ion, and electron coefficients.
 
+### Smooth maximum (optional)
+
+With `ZK_par_max_smooth_p` > 0 the sharp clip is replaced by a smooth maximum,
+
+$$
+\kappa_{\parallel}=\left(\kappa_{S}^{-p}+\kappa_{\parallel,max}^{-p}\right)^{-1/p},
+\qquad
+\frac{d\kappa_{\parallel}}{d\kappa_{S}}=\left(\frac{\kappa_{\parallel}}{\kappa_{S}}\right)^{p+1},
+$$
+
+where $\kappa_S$ is the $T^{5/2}$ value above and $p$ = `ZK_par_max_smooth_p`. The coefficient and its temperature derivative are continuous. The smooth form also lowers the coefficient below the limit: at $\kappa_S=\kappa_{\parallel,max}$ it gives $2^{-1/p}\,\kappa_{\parallel,max}$ (half of `ZK_par_max` for $p=1$); large $p$ approaches the sharp clip. The `T_min_ZKpar` floor and the negative-temperature override are applied afterwards, as for the sharp clip. $p$ must be finite and $\ge 0$, and `ZK_par_max` must be positive and finite when $p>0$ (the run stops otherwise).
+
+```fortran
+ZK_par_max          = 2.3285d0 ! example
+ZK_par_max_smooth_p = 1.d0     ! 0 (default) = sharp clip
+```
+
 ### Minimum temperature used in the scaling
 
 The $T^{5/2}$ expression uses the positive corrected temperature. See [Correct Negative Densities / Temperatures](/howto/corr_neg.html) for the temperature correction.
@@ -134,6 +151,7 @@ All values are in JOREK temperature units. Their preset sentinel value is `-1.d1
 | `ZK_e_par` | Central electron coefficient | `1.d0` |
 | `ZKpar_T_dependent` | Apply the $T^{5/2}$ dependence | `.true.` |
 | `ZK_par_max` | Maximum temperature-dependent coefficient | `1.d20` |
+| `ZK_par_max_smooth_p` | Exponent of the smooth maximum; 0 = sharp clip | `0.d0` |
 | `T_min_ZKpar` | Minimum single temperature used in the scaling | `-1.d12`, then replaced by `T_min` |
 | `Ti_min_ZKpar` | Minimum ion temperature used in the scaling | `-1.d12`, then replaced by `T_min` |
 | `Te_min_ZKpar` | Minimum electron temperature used in the scaling | `-1.d12`, then replaced by `T_min` |
